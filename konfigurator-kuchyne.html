@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FLX | Konfigurátor kuchyní</title>
+<title>FLX | Konfigurátor kuchyní</title><script defer src="flx-privacy.js"></script>
 <meta name="description" content="Pracovní prototyp konfigurátoru kuchyní FLX.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -158,7 +158,7 @@ $("left").onclick=()=>{yaw-=.26;draw();};$("right").onclick=()=>{yaw+=.26;draw()
 $("modules").onchange=e=>{state.n=Number(e.target.value);makeModules();refresh();};
 $("extra").onchange=e=>{state.extra=e.target.value;refresh();};
 $("reset").onclick=()=>{state=defaults();yaw=.47;pitch=.12;zoom=1;sync();};
-$("save").onclick=()=>{const content=["FLX – Konfigurátor kuchyně / pracovní návrh","Rozměry (Š × V × H): "+state.w+" × "+state.h+" × "+state.d+" mm","Počet modulů: "+state.n,"Světlá šířka modulu: cca "+Math.round(interiorWidth())+" mm","Korpus: "+materials[state.body].name,"Dvířka: "+materials[state.door].name,"Pracovní deska: "+materials[state.top].name,$("extra").previousElementSibling.textContent+": "+$("extra").selectedOptions[0].textContent,...state.types.slice(0,state.n).map((v,i)=>"Modul "+(i+1)+": "+types.find(t=>t[0]===v)[1]),"","Orientační návrh bez ceny a bez výrobních podkladů. Nutno ověřit u FLX."].join("\n");const blob=new Blob([content],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FLX-navrh-kuchyne.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$("save").onclick=()=>{const content=["FLX – Konfigurátor kuchyně / pracovní návrh","Rozměry (Š × V × H): "+state.w+" × "+state.h+" × "+state.d+" mm","Počet modulů: "+state.n,"Světlá šířka modulu: cca "+Math.round(interiorWidth())+" mm","Korpus: "+materials[state.body].name,"Dvířka: "+materials[state.door].name,"Pracovní deska: "+materials[state.top].name,$("extra").previousElementSibling.textContent+": "+$("extra").selectedOptions[0].textContent,...state.types.slice(0,state.n).map((v,i)=>"Modul "+(i+1)+": "+types.find(t=>t[0]===v)[1]),"","Orientační návrh bez ceny a bez výrobních podkladů. Nutno ověřit u FLX."].join("\n");const blob=new Blob([content],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="FLX-navrh-kuchyne.txt";document.body.appendChild(a);a.click();window.FLXAnalytics?.event("configurator_export",{configurator_id:"kuchyne"});a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 makeDimensions();makeSwatches();sync();
 if(typeof ResizeObserver!=="undefined"){new ResizeObserver(draw).observe(canvas);}else window.addEventListener("resize",draw);
 })();
