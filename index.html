@@ -1234,7 +1234,8 @@ function syncProjectHistory(){if(location.hash.startsWith('#projekt-')){let id;t
 <script>
 (()=>{
  const section=document.getElementById('produkty'),more=document.getElementById('catalogMore'),empty=document.getElementById('catalogEmpty'),count=document.getElementById('catalogCount');
- const categoryBar=section.querySelector('.catalog-tabs'),supplierBar=section.querySelector('.flx-supplier-buttons'),pageSize=6;
+ const categoryBar=section.querySelector('.catalog-tabs'),supplierBar=section.querySelector('.flx-supplier-buttons'),desktop=window.matchMedia('(min-width:701px)');
+ let pageSize=desktop.matches?8:6;
  let category='Vše',supplier='Vše',limit=pageSize;
  function update(){
   const cards=[...section.querySelectorAll('.catalog-card')];
@@ -1257,6 +1258,7 @@ function syncProjectHistory(){if(location.hash.startsWith('#projekt-')){let id;t
  categoryBar.addEventListener('click',e=>{const b=e.target.closest('.catalog-tab');if(!b||b.hidden)return;category=b.dataset.filter;limit=pageSize;update()});
  supplierBar.addEventListener('click',e=>{const b=e.target.closest('.supplier-tab');if(!b||b.hidden)return;supplier=b.dataset.supplierFilter;limit=pageSize;update()});
  more.addEventListener('click',()=>{limit+=pageSize;update()});
+ desktop.addEventListener('change',()=>{pageSize=desktop.matches?8:6;limit=Math.max(pageSize,Math.ceil(limit/pageSize)*pageSize);update()});
  update();
 })();
 </script>
@@ -1387,4 +1389,4 @@ header.top nav a:nth-child(n){font-size:clamp(7px,2.1vw,10px)!important;letter-s
  #sluzby .section-head>div,#onas.about>div:first-child{display:block!important}
  #sluzby .section-head .eyebrow,#onas.about .eyebrow{margin-bottom:0!important}
 }
-</style><style id="flx-dec08-product-polish">#produkty .flx-pending-product{display:flex!important;align-items:center;justify-content:center;text-align:center;background:#e8e9e3;color:#454942;padding:12px;box-sizing:border-box}#produkty .flx-pending-product span{display:grid;gap:6px;font-size:10px}#produkty .flx-pending-product strong{font-size:clamp(12px,1.3vw,19px);font-weight:500}#produkty .flx-pending-product small{font-size:9px;color:#686e66}@media(max-width:700px){#heroSlider .hero-controls button{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;border:1px solid #fff!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important}#heroSlider .hero-controls button::before{width:10px!important;height:10px!important}#heroSlider #heroIndex{background:transparent!important}}</style></body></html>
+</style><style id="flx-dec08-product-polish">#produkty .flx-pending-product{display:flex!important;align-items:center;justify-content:center;text-align:center;background:#e8e9e3;color:#454942;padding:12px;box-sizing:border-box}#produkty .flx-pending-product span{display:grid;gap:6px;font-size:10px}#produkty .flx-pending-product strong{font-size:clamp(12px,1.3vw,19px);font-weight:500}#produkty .flx-pending-product small{font-size:9px;color:#686e66}@media(max-width:700px){#heroSlider .hero-controls button{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;border:1px solid #fff!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important}#heroSlider .hero-controls button::before{width:10px!important;height:10px!important}#heroSlider #heroIndex{background:transparent!important}}</style><style id="flx-catalog-two-rows">@media(min-width:701px){#produkty .catalog-grid{grid-template-columns:repeat(12,minmax(0,1fr))!important}#produkty .catalog-card,#produkty .catalog-card:nth-child(n){grid-column:span 3!important}}</style></body></html>
