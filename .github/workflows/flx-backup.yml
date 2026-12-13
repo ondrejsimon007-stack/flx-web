@@ -1,0 +1,21 @@
+name: FLX source backup
+on:
+  push:
+    branches: [backup/export]
+    paths: ['.github/workflows/flx-backup.yml']
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          git archive --format=zip --output=FLX_WEB_AKTUALNI.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FLX_WEB_AKTUALNI
+          path: FLX_WEB_AKTUALNI.zip
+          retention-days: 7
