@@ -183,12 +183,12 @@ function drawFallback(boxes){
 }
 function updateModuleOverlay(){
  const overlay=$("moduleOverlay");overlay.hidden=stepIndex!==1||rotation||state.closed;if(overlay.hidden)return;
- const stage=document.querySelector(".stage").getBoundingClientRect();let rect,scale;
+ const stageEl=document.querySelector(".stage"),stage=stageEl.getBoundingClientRect();let rect,scale;
  if(gl&&!gl.isContextLost()){rect=canvas.getBoundingClientRect();const aspect=rect.width/Math.max(1,rect.height);scale=rect.height*zoom/(1.28*Math.max(state.h,state.w/aspect));}
  else{rect=$("fallback").getBoundingClientRect();scale=Math.min(rect.width/500,rect.height/400)*Math.min(420/state.w,310/state.h)*zoom;}
  const w=state.w*scale,h=state.h*scale;
- overlay.style.left=(rect.left-stage.left-stage.clientLeft+rect.width/2-w/2)+"px";
- overlay.style.top=(rect.top-stage.top-stage.clientTop+rect.height/2-h/2)+"px";
+ overlay.style.left=(rect.left-stage.left-stageEl.clientLeft+rect.width/2-w/2)+"px";
+ overlay.style.top=(rect.top-stage.top-stageEl.clientTop+rect.height/2-h/2)+"px";
  overlay.style.width=w+"px";overlay.style.height=h+"px";
 }
 function draw(){const boxes=geometry();if(gl&&!gl.isContextLost())drawGL(boxes);else drawFallback(boxes);updateModuleOverlay();}
