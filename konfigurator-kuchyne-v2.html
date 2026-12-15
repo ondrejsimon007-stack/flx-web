@@ -160,7 +160,7 @@ function draw(){
  if((plan||front)&&f.id!==null){const p=pxy([f.p.reduce((a,b)=>a+b[0],0)/4,f.p.reduce((a,b)=>a+b[1],0)/4]);markup+='<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" font-size="10" fill="#252525" pointer-events="none">'+escape(({cabinet:"Skříňka",drawers:"Zásuvky",dishwasher:"Myčka",fridge:"Lednice",upper:"Horní",upperOpen:"Police",pantry:"Potraviny",sink:"Dřez",hob:"Vaření",oven:"Trouba",open:"Police",hood:"Digestoř",filler:"Výplň"})[f.k])+'</text>';}
  markup+='</g>';}
  svg.innerHTML=markup;
- const useGL=view==="iso"&&Boolean(gl3);svg.hidden=useGL;model3d.hidden=!useGL;if(useGL)renderGL(boxes);$("rotateTools").hidden=view!=="iso";$("rotate").disabled=!gl3;$("rotate").setAttribute("aria-pressed",String(rotating));model3d.classList.toggle("rotating",rotating);
+ const useGL=view==="iso"&&Boolean(gl3);svg.toggleAttribute("hidden",useGL);model3d.hidden=!useGL;if(useGL)renderGL(boxes);$("rotateTools").hidden=view!=="iso";$("rotate").disabled=!gl3;$("rotate").setAttribute("aria-pressed",String(rotating));model3d.classList.toggle("rotating",rotating);
  svg.querySelectorAll("[data-id]").forEach(g=>{const action=()=>selectItem(+g.dataset.id,g.dataset.run,g.dataset.level);g.onclick=action;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();action();}};});
  $("stageNote").textContent=(plan?"Půdorys · spodní a horní prvky":front?"Čelní pohled · "+runNames[run]:(gl3?"Prostorový 3D model":"Axonometrický náhradní náhled"))+" · "+state.a+" mm · kliknutím vyberete prvek";
  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(view===b.dataset.view)));$("open").setAttribute("aria-pressed",String(opened));
