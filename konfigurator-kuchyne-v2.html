@@ -57,6 +57,7 @@ const runNames={a:"A · hlavní",b:"B · levá",c:"C · pravá",i:"Ostrůvek"};
 const activeRuns=()=>state.layout==="line"?["a"]:state.layout==="l"?["a","b"]:state.layout==="u"?["a","b","c"]:["a","i"];
 function capacity(r){return Math.max(0,r==="a"?state.a:r==="b"?state.b-state.d:r==="c"?state.c-state.d:state.island);}
 function used(r,l){return state.items[r][l].reduce((v,m)=>v+m.w,0);}
+function tallCollision(r){return offsets(r,"base").filter(m=>catalog[m.kind].tall).some(m=>offsets(r,"upper").some(u=>u.at<m.at+m.w&&u.at+u.w>m.at));}
 function activeItems(){return state.items[run][level];}
 function offsets(r,l){let at=0;return state.items[r][l].map(m=>{const x=at;at+=m.w;return {...m,at:x};});}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -86,7 +87,7 @@ function renderAssembly(){const active=activeRuns();if(!active.includes(run))run
  $("runs").querySelectorAll("button").forEach(b=>b.onclick=()=>{run=b.dataset.run;if(run==="i")level="base";selected=null;renderAssembly();draw();});
  $("levels").innerHTML=(run==="i"?[["base","Spodní / vysoké"]]:[["base","Spodní / vysoké"],["upper","Horní"]]).map(([v,n])=>'<button data-level="'+v+'" aria-pressed="'+(level===v)+'">'+n+'</button>').join("");
  $("levels").querySelectorAll("button").forEach(b=>b.onclick=()=>{level=b.dataset.level;selected=null;renderAssembly();draw();});
- const free=capacity(run)-used(run,level);$("runStats").classList.toggle("warning",free<0);$("runStats").textContent="Využito "+used(run,level)+" / "+capacity(run)+" mm · "+(free>=0?"zbývá "+free:"přesah "+(-free))+" mm";
+ const free=capacity(run)-used(run,level);$("runStats").classList.toggle("warning",free<0||tallCollision(run));$("runStats").textContent="Využito "+used(run,level)+" / "+capacity(run)+" mm · "+(free>=0?"zbývá "+free:"přesah "+(-free))+" mm"+(tallCollision(run)?" · Kolize horní a vysoké skříně.":"");
  $("elementList").innerHTML=activeItems().map((m,i)=>'<button data-item="'+m.id+'" aria-pressed="'+(selected===m.id)+'">'+(i+1)+' · '+catalog[m.kind].name+' ('+m.w+')</button>').join("");
  $("elementList").querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=+b.dataset.item;renderAssembly();draw();});
  const m=activeItems().find(m=>m.id===selected),ed=$("editor");ed.hidden=!m;
@@ -106,8 +107,8 @@ document.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>goStep(+b.data
 function preset(){for(const r of ["a","b","c","i"])state.items[r]={base:[],upper:[]};for(const r of activeRuns()){let kinds=r==="a"?["drawers","sink","dishwasher","hob","oven","fridge"]:r==="i"?["drawers","cabinet","cabinet"]:["cabinet","drawers","pantry"];for(const k of kinds){if(used(r,"base")+catalog[k].w<=capacity(r))state.items[r].base.push(item(k));}if(r!=="i"){for(const m of state.items[r].base){if(catalog[m.kind].tall)break;state.items[r].upper.push(item(m.kind==="hob"?"hood":"upper",m.w));}}}selected=null;renderAll();}
 $("preset").onclick=()=>{if(confirm("Nahradit aktuální sestavu vzorem?"))preset();};
 $("reset").onclick=()=>{if(!confirm("Obnovit výchozí návrh?"))return;state=defaults();run="a";level="base";selected=null;view="iso";opened=false;zoom=1;renderAll();goStep(0);};
-function renderSummary(){const count=activeRuns().reduce((n,r)=>n+state.items[r].base.length+state.items[r].upper.length,0);const warning=activeRuns().some(r=>["base","upper"].some(l=>used(r,l)>capacity(r)));$("summary").textContent=layouts.find(l=>l[0]===state.layout)[1]+" · "+count+" prvků · "+materials[state.door][0]+" / "+materials[state.top][0]+(warning?" · Pozor: sestava přesahuje dostupný prostor.":"");}
-function spec(){return ["FLX – návrh kuchyně", "Dispozice: "+layouts.find(l=>l[0]===state.layout)[1],"Hloubka: "+state.d+" mm; výška desky: "+state.h+" mm",...activeRuns().flatMap(r=>[runNames[r]+": dostupná délka "+capacity(r)+" mm",...["base","upper"].flatMap(l=>[l==="base"?"Spodní / vysoké:":"Horní:",...state.items[r][l].map((m,i)=>(i+1)+". "+catalog[m.kind].name+" – "+m.w+" mm"),"Využito "+used(r,l)+" mm"+(used(r,l)>capacity(r)?" – PŘESAH":"")])]),"Korpus: "+materials[state.body][0],"Dvířka: "+materials[state.door][0],"Deska: "+materials[state.top][0],"Poznámka: "+$("notes").value,"Cena na vyžádání. Orientační návrh, bez výrobní dokumentace."].join("\n");}
+function renderSummary(){const count=activeRuns().reduce((n,r)=>n+state.items[r].base.length+state.items[r].upper.length,0);const warning=activeRuns().some(r=>tallCollision(r)||["base","upper"].some(l=>used(r,l)>capacity(r)));$("summary").textContent=layouts.find(l=>l[0]===state.layout)[1]+" · "+count+" prvků · "+materials[state.door][0]+" / "+materials[state.top][0]+(warning?" · Pozor: přesah nebo kolize sestavy.":"");}
+function spec(){return ["FLX – návrh kuchyně", "Dispozice: "+layouts.find(l=>l[0]===state.layout)[1],"Hloubka: "+state.d+" mm; výška desky: "+state.h+" mm",...activeRuns().flatMap(r=>[runNames[r]+": dostupná délka "+capacity(r)+" mm"+(tallCollision(r)?" – KOLIZE HORNÍ A VYSOKÉ SKŘÍNĚ":""),...["base","upper"].flatMap(l=>[l==="base"?"Spodní / vysoké:":"Horní:",...state.items[r][l].map((m,i)=>(i+1)+". "+catalog[m.kind].name+" – "+m.w+" mm"),"Využito "+used(r,l)+" mm"+(used(r,l)>capacity(r)?" – PŘESAH":"")])]),"Korpus: "+materials[state.body][0],"Dvířka: "+materials[state.door][0],"Deska: "+materials[state.top][0],"Poznámka: "+$("notes").value,"Cena na vyžádání. Orientační návrh, bez výrobní dokumentace."].join("\n");}
 function download(data,type,name){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),20000);}
 $("attachments").onchange=()=>{attachments.push(...$("attachments").files);$("attachments").value="";renderFiles();};
 function renderFiles(){$("files").replaceChildren();attachments.forEach((f,i)=>{const row=document.createElement("div");row.className="file-row";const n=document.createElement("span");n.textContent=f.name;const b=document.createElement("button");b.className="btn";b.textContent="×";b.onclick=()=>{attachments.splice(i,1);renderFiles();};row.append(n,b);$("files").append(row);});}
@@ -134,7 +135,7 @@ function makeScene(){let boxes=[];const body=materials[state.body][1],door=mater
  if(l==="base"&&!c.tall){if(k==="sink"){const sw=Math.min(w-100,480),sd=Math.min(dep-130,360),dx=(w-sw)/2,dz=(dep-sd)/2;add(0,state.h-38,dx,dep,38,top);add(0,state.h-38,dx,dep,38,top,dx+sw);add(0,state.h-38,sw,dz,38,top,dx);add(dz+sd,state.h-38,sw,dep-dz-sd,38,top,dx);add(dz,state.h-90,sw,sd,15,metal,dx);add(dz-35,state.h,20,20,170,metal,w*.7);add(dz-35,state.h+150,20,110,20,metal,w*.7);}
  else {add(0,state.h-38,w,dep,38,top);if(k==="hob"){add(55,state.h,w-65,dep-110,8,dark,32);}}}
  }}
- if(r==="b"||r==="c"){const x=r==="b"?0:state.a-state.d;boxes.push({x,z:0,y:0,w:state.d,d:state.d,h:state.h,c:top,id:null,r,kind:"corner",layer:"base",context:true});}
+
  }
  return boxes;}
 function shade(hex,k){const v=[1,3,5].map(i=>clamp(Math.round(parseInt(hex.slice(i,i+2),16)*k),0,255));return "rgb("+v.join(",")+")";}
