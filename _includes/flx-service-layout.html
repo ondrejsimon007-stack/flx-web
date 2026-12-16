@@ -1,0 +1,20 @@
+{% comment %} FLX shared source: root index.html. The nine split markers define ten chunks. Keep them intact. {% endcomment %}
+{% assign chunks = flx_shared | split: '<!-- FLX:SHARED-SPLIT -->' %}
+{% if chunks.size == 10 %}
+{{ chunks[0] }}{{ flx_meta }}
+{% assign nav_start = '<nav><a href="#realizace">REALIZACE</a><a href="#bydleni">BYDLENÍ</a>' %}
+{% capture nav_service %}<nav><a href="#{{ page.service_anchor }}">{{ page.service_nav }}</a><a href="#bydleni">BYDLENÍ</a><a href="#realizace">REALIZACE</a>{% endcapture %}
+{{ chunks[2] | replace: nav_start, nav_service }}{{ flx_intro }}
+{% assign hero_mobile = 'class="hero-mobile-down" href="#realizace"' %}
+{% assign hero_desktop = 'class="hero-scroll" href="#realizace"' %}
+{% capture service_mobile %}class="hero-mobile-down" href="#{{ page.service_anchor }}"{% endcapture %}
+{% capture service_desktop %}class="hero-scroll" href="#{{ page.service_anchor }}"{% endcapture %}
+{{ chunks[4] | replace: hero_mobile, service_mobile | replace: hero_desktop, service_desktop }}
+{{ flx_primary }}
+{% if page.commercial_first %}{{ chunks[5] }}{{ chunks[6] }}{% else %}{{ chunks[6] | replace: '<h2>Prostor pro život</h2>', '<h2>Další bytové interiéry</h2>' }}{{ chunks[5] }}{% endif %}
+{{ chunks[7] }}{{ flx_info }}{{ chunks[8] }}
+<script src="flx-service.js"></script>
+{{ chunks[9] }}
+{% else %}
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>FLX – náhled</title></head><body><p>Náhled tematické stránky není dostupný. <a href="index.html">Přejít na hlavní web FLX</a>.</p></body></html>
+{% endif %}

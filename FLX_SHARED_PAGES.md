@@ -1,0 +1,8 @@
+# FLX – společný základ tematických stránek
+- **index.html** je jediný zdroj společné grafiky, projektů, kategorií, katalogových karet, konfigurátorů, showroomu a kontaktů. Produktové detaily zůstávají v produkt.html.
+- Značky `<!-- FLX:SHARED-SPLIT -->` (9 kusů) určují bloky: před SEO hlavičkou / SEO metadata / hlavička a navigace / úvod / slider / komerční projekty / bydlení / katalog a služby / zbytek stránky / ukončení. Při aktualizaci indexu zachovej všechny značky i pořadí. Hlavní stránka funguje jako dosud.
+- Jekyll (GitHub Pages) sestaví tematickou stránku staticky z index.html pomocí include_relative a společného _includes/flx-service-layout.html. Neměníme nastavení publikování.
+- Každá tematická stránka obsahuje pouze vlastní metadata, úvod, hlavní tematickou sekci a věcný obsah. Použij flx-service-theme (přesná kategorie) a flx-service-source (living nebo commercial). flx-service.js vytváří galerii ze společných dat, slider bere stejné tematické fotografie. flx-service.css obsahuje sdílený styl tematických stránek.
+- Další stránky přidávej podle skutečných služeb a obsahu, nikoli podle každé synonymní fráze. Do schválení finální domény používej noindex,follow. Neodstraňuj noindex bez rozhodnutí o ostré indexaci.
+- Při každém zásahu do index.html ověř: 9 značek, žádná duplicita ID, JavaScript syntaxe, sestavení a dostupnost hlavní i tematické stránky. Automatizace katalogu nadále upravuje index.html a produkt.html; žádné kopírování katalogu do tematických stránek.
+- Pokud se rozbije rozdělení zdroje, šablona zobrazí bezpečný odkaz na hlavní web namísto poškozeného HTML. Před publikováním dalších stránek ověř výstup Jekyll v Actions.
