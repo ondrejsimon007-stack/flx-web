@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 03d6ef56b295d5d92894e2ad811a08cffcd889a0
+          ref: 9c818acc0bd6647dab30f4fc499d22f405d80868
       - run: |
           git archive --format=zip --output=FLX_WEB_AKTUALNI.zip HEAD
       - uses: actions/upload-artifact@v4
